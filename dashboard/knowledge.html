@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 知识库 - OpenClaw 验厂智能体</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid #3b82f6;
+      color: #60a5fa;
+      text-decoration: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: rgba(59, 130, 246, 0.3);
+      transform: translateX(-2px);
+    }
+    
+    .search-box {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+    .search-input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      color: #e2e8f0;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+    }
+    
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .folder-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .folder-card:hover {
+      transform: translateY(-4px);
+      border-color: #4ade80;
+      box-shadow: 0 10px 15px -3px rgba(74, 222, 128, 0.2);
+    }
+    .folder-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .folder-card p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .folder-card .file-count {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid #4ade80;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #4ade80;
+    }
+    .folder-card .status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .status-ready {
+      background: rgba(74, 222, 128, 0.2);
+      color: #4ade80;
+    }
+    .status-pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+    }
+    
+    .subfolder {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #334155;
+    }
+    .subfolder h4 {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+    .subfolder-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tag {
+      padding: 0.25rem 0.5rem;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid #6366f1;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      color: #818cf8;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #334155;
+    }
+    
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      header { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 验厂知识库</h1>
+    <a href="index.html" class="back-btn">← 返回监控看板</a>
+  </header>
+  
+  <div class="search-box">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索标准、模板、案例..." onkeyup="filterFolders()">
+  </div>
+  
+  <main id="folderGrid">
+    <!-- 00_通用基础 -->
+    <div class="folder-card" data-name="通用基础 验厂流程 对比表 术语">
+      <h3>📁 00_通用基础</h3>
+      <p>验厂流程总览、各类验厂对比表、审核员术语对照</p>
+      <span class="file-count">📄 4 个文件</span>
+      <span class="status status-ready">✅ 就绪</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">验厂流程总览.md</span>
+          <span class="tag">各类验厂对比表.md</span>
+          <span class="tag">审核员术语对照.md</span>
+          <span class="tag">不符合项等级定义.md</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 01_社会责任验厂 -->
+    <div class="folder-card" data-name="社会责任 BSCI SA8000 SEDEX RBA WRAP 劳工权益">
+      <h3>📁 01_社会责任验厂</h3>
+      <p>BSCI、SA8000、SEDEX、RBA、WRAP 等标准条款与模板</p>
+      <span class="file-count">📄 20+ 个文件</span>
+      <span class="status status-ready">✅ 就绪</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">标准条款</span>
+          <span class="tag">文件清单</span>
+          <span class="tag">文件模板</span>
+          <span class="tag">常见不符合项</span>
+          <span class="tag">案例库</span>
+          <span class="tag">报价模板</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 02_质量体系验厂 -->
+    <div class="folder-card" data-name="质量体系 ISO9001 IATF16949 VDA 质量管理">
+      <h3>📁 02_质量体系验厂</h3>
+      <p>ISO 9001、IATF 16949、VDA 6.3 等质量标准</p>
+      <span class="file-count">📄 15+ 个文件</span>
+      <span class="status status-ready">✅ 就绪</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">标准条款</span>
+          <span class="tag">文件清单</span>
+          <span class="tag">文件模板</span>
+          <span class="tag">常见不符合项</span>
+          <span class="tag">案例库</span>
+          <span class="tag">报价模板</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 03_反恐安全验厂 -->
+    <div class="folder-card" data-name="反恐安全 C-TPAT GSV SCS SCAN 货物安全">
+      <h3>📁 03_反恐安全验厂</h3>
+      <p>C-TPAT、GSV、SCS、SCAN 等反恐安全标准</p>
+      <span class="file-count">📄 12+ 个文件</span>
+      <span class="status status-ready">✅ 就绪</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">标准条款</span>
+          <span class="tag">文件清单</span>
+          <span class="tag">文件模板</span>
+          <span class="tag">常见不符合项</span>
+          <span class="tag">案例库</span>
+          <span class="tag">报价模板</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 04_环境健康安全验厂 -->
+    <div class="folder-card" data-name="环境健康 Higg FEM ISO14001 ISO45001 废水废气">
+      <h3>📁 04_环境健康安全验厂</h3>
+      <p>Higg FEM、ISO 14001、ISO 45001 等环境安全标准</p>
+      <span class="file-count">📄 12+ 个文件</span>
+      <span class="status status-ready">✅ 就绪</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">标准条款</span>
+          <span class="tag">文件清单</span>
+          <span class="tag">文件模板</span>
+          <span class="tag">常见不符合项</span>
+          <span class="tag">案例库</span>
+          <span class="tag">报价模板</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 05_法规政策库 -->
+    <div class="folder-card" data-name="法规政策 劳动法 工资标准 工时制度 社会保险">
+      <h3>📁 05_法规政策库</h3>
+      <p>中国劳动法、各省最低工资标准、工时制度、社会保险</p>
+      <span class="file-count">📄 待填充</span>
+      <span class="status status-pending">⏳ 待填充</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">中国劳动法关键条款.md</span>
+          <span class="tag">各省最低工资标准.md</span>
+          <span class="tag">工时制度审批要求.md</span>
+          <span class="tag">社会保险参保计算.md</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 06_客户项目档案 -->
+    <div class="folder-card" data-name="客户项目 档案 合同 报价单 审核报告">
+      <h3>📁 06_客户项目档案</h3>
+      <p>客户合同、报价单、审核报告、跟进记录（机密）</p>
+      <span class="file-count">📄 待填充</span>
+      <span class="status status-pending">🔒 权限隔离</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">_模板客户</span>
+          <span class="tag">[客户 A]</span>
+          <span class="tag">[客户 B]</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 07_商务模板库 -->
+    <div class="folder-card" data-name="商务模板 报价单 咨询回复 邮件模板">
+      <h3>📁 07_商务模板库</h3>
+      <p>报价单模板、咨询回复单、邮件模板</p>
+      <span class="file-count">📄 待填充</span>
+      <span class="status status-pending">⏳ 待填充</span>
+      <div class="subfolder">
+        <h4>子目录</h4>
+        <div class="subfolder-tags">
+          <span class="tag">报价单模板</span>
+          <span class="tag">咨询回复单模板</span>
+          <span class="tag">邮件模板</span>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <footer>
+    <p>🐉 OpenClaw 验厂智能体 | 知识库 v2.0</p>
+    <p style="margin-top: 0.5rem; color: #475569;">最后更新：<span id="updateTime"></span></p>
+  </footer>
+  
+  <script>
+    function filterFolders() {
+      const input = document.getElementById('searchInput');
+      const filter = input.value.toLowerCase();
+      const cards = document.querySelectorAll('.folder-card');
+      
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        if (name.toLowerCase().includes(filter)) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+    
+    document.getElementById('updateTime').textContent = new Date().toLocaleString('zh-CN', { hour12: false });
+  </script>
+</body>
+</html>

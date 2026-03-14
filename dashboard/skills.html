@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛠️ Skills - OpenClaw 验厂智能体</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid #3b82f6;
+      color: #60a5fa;
+      text-decoration: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: rgba(59, 130, 246, 0.3);
+      transform: translateX(-2px);
+    }
+    
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .skill-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+    .skill-card:hover {
+      transform: translateY(-4px);
+      border-color: #4ade80;
+      box-shadow: 0 10px 15px -3px rgba(74, 222, 128, 0.2);
+    }
+    .skill-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .skill-card p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    .skill-card .status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-ready {
+      background: rgba(74, 222, 128, 0.2);
+      color: #4ade80;
+    }
+    .status-pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #334155;
+    }
+    
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      header { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛠️ Skills 管理</h1>
+    <a href="index.html" class="back-btn">← 返回监控看板</a>
+  </header>
+  
+  <main>
+    <!-- summarize -->
+    <div class="skill-card">
+      <h3>📄 summarize</h3>
+      <p>文档总结、PDF/Word 内容提取、长文本摘要生成</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- obsidian -->
+    <div class="skill-card">
+      <h3>💎 obsidian</h3>
+      <p>Obsidian 知识库管理、笔记搜索、双向链接</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- trello -->
+    <div class="skill-card">
+      <h3>📋 trello</h3>
+      <p>Trello 项目管理、看板追踪、任务分配</p>
+      <span class="status status-ready">✅ 已安装</span>
+      <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #f59e0b;">⚠️ 需要配置 TRELLO_API_KEY</p>
+    </div>
+    
+    <!-- himalaya -->
+    <div class="skill-card">
+      <h3>📧 himalaya</h3>
+      <p>邮件管理、IMAP/SMTP 配置、自动发送邮件</p>
+      <span class="status status-ready">✅ 已安装</span>
+      <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #f59e0b;">⚠️ 需要配置邮箱账号</p>
+    </div>
+    
+    <!-- notion -->
+    <div class="skill-card">
+      <h3>📝 notion</h3>
+      <p>Notion 文档协作、数据库管理、页面创建</p>
+      <span class="status status-ready">✅ 已安装</span>
+      <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #f59e0b;">⚠️ 需要配置 NOTION_API_KEY</p>
+    </div>
+    
+    <!-- healthcheck -->
+    <div class="skill-card">
+      <h3>🏥 healthcheck</h3>
+      <p>系统健康检查、安全审计、风险扫描</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- skill-creator -->
+    <div class="skill-card">
+      <h3>🔨 skill-creator</h3>
+      <p>创建和编辑 AgentSkills、SKILL.md 编写</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- weather -->
+    <div class="skill-card">
+      <h3>🌤️ weather</h3>
+      <p>天气查询、天气预报、多城市支持</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- composio -->
+    <div class="skill-card">
+      <h3>🔌 composio</h3>
+      <p>第三方服务集成、API 连接、自动化工具</p>
+      <span class="status status-ready">✅ 已安装</span>
+    </div>
+    
+    <!-- quote-generator (待安装) -->
+    <div class="skill-card">
+      <h3>💰 quote-generator</h3>
+      <p>报价单自动生成、咨询回复单、价格计算</p>
+      <span class="status status-pending">⏳ 待安装</span>
+    </div>
+    
+    <!-- email-sender (待安装) -->
+    <div class="skill-card">
+      <h3>✉️ email-sender</h3>
+      <p>邮件自动发送、模板填充、发送记录</p>
+      <span class="status status-pending">⏳ 待安装</span>
+    </div>
+    
+    <!-- audit-doc-checker (待安装) -->
+    <div class="skill-card">
+      <h3>🔍 audit-doc-checker</h3>
+      <p>验厂文件核查、差距分析、报告生成</p>
+      <span class="status status-pending">⏳ 待安装</span>
+    </div>
+  </main>
+  
+  <footer>
+    <p>🐉 OpenClaw 验厂智能体 | Skills v2.0</p>
+    <p style="margin-top: 0.5rem; color: #475569;">最后更新：<span id="updateTime"></span></p>
+  </footer>
+  
+  <script>
+    document.getElementById('updateTime').textContent = new Date().toLocaleString('zh-CN', { hour12: false });
+  </script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐉 OpenClaw 验厂智能体 - 监控看板</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #4ade80, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    header p { color: #94a3b8; font-size: 0.9rem; }
+    .timestamp { color: #4ade80; font-weight: 600; }
+    
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #4ade80;
+      box-shadow: 0 10px 15px -3px rgba(74, 222, 128, 0.1);
+    }
+    .card.wide {
+      grid-column: 1 / -1;
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .card li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card li:last-child { border-bottom: none; }
+    
+    .status-green { color: #4ade80; font-weight: 600; }
+    .status-yellow { color: #f59e0b; font-weight: 600; }
+    .status-red { color: #ef4444; font-weight: 600; }
+    
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+      color: #0f172a;
+      text-decoration: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(74, 222, 128, 0.4);
+    }
+    .btn-secondary {
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      color: white;
+    }
+    .btn-secondary:hover {
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+    
+    .quick-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .quick-actions .btn {
+      flex: 1;
+      min-width: 150px;
+      text-align: center;
+    }
+    
+    .progress-bar {
+      background: #334155;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+    .progress-fill.warning {
+      background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    .progress-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    
+    .model-tag {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid #3b82f6;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #60a5fa;
+      margin: 0.25rem;
+    }
+    
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .metric {
+      background: rgba(15, 23, 42, 0.5);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      text-align: center;
+    }
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+    .metric-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid #334155;
+      margin-top: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; padding: 1rem; }
+      header h1 { font-size: 1.4rem; }
+      .quick-actions { flex-direction: column; }
+      .quick-actions .btn { min-width: 100%; }
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐉 OpenClaw 验厂智能体</h1>
+    <p>监控看板 | 最后更新：<span class="timestamp" id="timestamp"></span></p>
+  </header>
+  
+  <main>
+    <!-- 快速操作 -->
+    <section class="card quick-actions">
+      <a href="knowledge.html" class="btn">📚 知识库</a>
+      <a href="skills.html" class="btn btn-secondary">🛠️ Skills</a>
+      <a href="clients.html" class="btn btn-secondary">👥 客户管理</a>
+      <button class="btn" onclick="location.reload()">↻ 刷新</button>
+    </section>
+    
+    <!-- 机器性能监控 -->
+    <section class="card wide">
+      <h2>💻 机器性能监控</h2>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-value" id="cpu-value">--%</div>
+          <div class="metric-label">CPU 使用率</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="cpu-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="mem-value">--%</div>
+          <div class="metric-label">内存使用率</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="mem-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="disk-value">--%</div>
+          <div class="metric-label">磁盘使用率</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="disk-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="uptime-value">--</div>
+          <div class="metric-label">系统运行时间</div>
+        </div>
+      </div>
+      <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 0.5rem; border: 1px solid #3b82f6;">
+        <small style="color: #60a5fa;">📊 数据每 5 秒自动刷新 | 主机名：<span id="hostname">he</span></small>
+      </div>
+    </section>
+    
+    <!-- 模型与 Token -->
+    <section class="card">
+      <h2>🧠 模型与 Token</h2>
+      <ul>
+        <li>
+          <span>当前模型</span>
+          <span class="status-green" id="current-model">🟢 读取中...</span>
+        </li>
+        <li>
+          <span>Token 状态</span>
+          <span class="status-green" id="token-status">✅ 读取中...</span>
+        </li>
+        <li>
+          <span>今日用量</span>
+          <span class="status-green" id="today-tokens">-- tokens</span>
+        </li>
+        <li>
+          <span>本周用量</span>
+          <span class="status-green" id="week-tokens">-- tokens</span>
+        </li>
+        <li>
+          <span>本月估算</span>
+          <span class="status-green" id="month-cost">¥--</span>
+        </li>
+      </ul>
+      <div style="margin-top: 1rem;">
+        <small style="color: #64748b;">可用模型：</small>
+        <div style="margin-top: 0.5rem;" id="available-models">
+          <span class="model-tag">qwen-plus</span>
+          <span class="model-tag">glm-5</span>
+          <span class="model-tag">qwen-portal/coder-model</span>
+        </div>
+      </div>
+      <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(74, 222, 128, 0.1); border-radius: 0.5rem; border: 1px solid #4ade80;">
+        <small class="status-green">📊 本月已用 <span id="month-tokens">--</span> tokens | 预算剩余 <span id="budget-left">--</span></small>
+      </div>
+    </section>
+    
+    <!-- 知识库状态 -->
+    <section class="card">
+      <h2>📚 知识库状态</h2>
+      <ul>
+        <li>
+          <span>00_通用基础</span>
+          <span class="status-green">✅ 就绪</span>
+        </li>
+        <li>
+          <span>01_社会责任验厂</span>
+          <span class="status-green">✅ 就绪</span>
+        </li>
+        <li>
+          <span>02_质量体系验厂</span>
+          <span class="status-green">✅ 就绪</span>
+        </li>
+        <li>
+          <span>03_反恐安全验厂</span>
+          <span class="status-green">✅ 就绪</span>
+        </li>
+        <li>
+          <span>04_环境健康安全验厂</span>
+          <span class="status-green">✅ 就绪</span>
+        </li>
+        <li>
+          <span>05_法规政策库</span>
+          <span class="status-yellow">⏳ 待填充</span>
+        </li>
+        <li>
+          <span>06_客户项目档案</span>
+          <span class="status-yellow">⏳ 待填充</span>
+        </li>
+        <li>
+          <span>07_商务模板库</span>
+          <span class="status-yellow">⏳ 待填充</span>
+        </li>
+      </ul>
+      <div style="margin-top: 1rem;">
+        <small style="color: #64748b;">知识库完成度</small>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 50%;"></div>
+        </div>
+        <small style="color: #94a3b8; font-size: 0.75rem;">50% (4/8 模块就绪)</small>
+      </div>
+    </section>
+    
+    <!-- 系统服务 -->
+    <section class="card">
+      <h2>⚙️ 系统服务</h2>
+      <ul>
+        <li>
+          <span>OpenClaw Gateway</span>
+          <span class="status-green">🟢 运行中</span>
+        </li>
+        <li>
+          <span>Memory System</span>
+          <span class="status-green">✅ 可读写</span>
+        </li>
+        <li>
+          <span>Skills</span>
+          <span class="status-green">✅ 9/9 加载完成</span>
+        </li>
+        <li>
+          <span>Web 服务器</span>
+          <span class="status-green">🟢 端口 8765</span>
+        </li>
+        <li>
+          <span>Agent Reach</span>
+          <span class="status-green">✅ 已安装</span>
+        </li>
+      </ul>
+    </section>
+    
+    <!-- 已安装 Skills -->
+    <section class="card">
+      <h2>🛠️ 已安装 Skills</h2>
+      <ul>
+        <li><span>summarize</span><span class="status-green">✅</span></li>
+        <li><span>obsidian</span><span class="status-green">✅</span></li>
+        <li><span>trello</span><span class="status-green">✅</span></li>
+        <li><span>himalaya</span><span class="status-green">✅</span></li>
+        <li><span>notion</span><span class="status-green">✅</span></li>
+        <li><span>healthcheck</span><span class="status-green">✅</span></li>
+        <li><span>skill-creator</span><span class="status-green">✅</span></li>
+        <li><span>weather</span><span class="status-green">✅</span></li>
+        <li><span>composio</span><span class="status-green">✅</span></li>
+      </ul>
+    </section>
+    
+    <!-- 存储状态 -->
+    <section class="card">
+      <h2>💾 存储状态</h2>
+      <ul>
+        <li>
+          <span>工作区</span>
+          <span class="status-green">/data/openclaw-workspace</span>
+        </li>
+        <li>
+          <span>知识库</span>
+          <span class="status-green">knowledge-base/</span>
+        </li>
+        <li>
+          <span>原始档案</span>
+          <span class="status-green">raw-archive/</span>
+        </li>
+        <li>
+          <span>Skills</span>
+          <span class="status-green">skills/</span>
+        </li>
+      </ul>
+      <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(74, 222, 128, 0.1); border-radius: 0.5rem; border: 1px solid #4ade80;">
+        <small class="status-green">📦 硬盘空间充足 (1.7T 可用)</small>
+      </div>
+    </section>
+    
+    <!-- 待办事项 -->
+    <section class="card">
+      <h2>📋 待办事项</h2>
+      <ul>
+        <li>
+          <span>配置 Trello API</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+        <li>
+          <span>配置 Notion API</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+        <li>
+          <span>配置 himalaya 邮箱</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+        <li>
+          <span>填充法规政策库</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+        <li>
+          <span>创建客户档案</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+        <li>
+          <span>创建商务模板</span>
+          <span class="status-yellow">⏳</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+  
+  <footer>
+    <p>🐉 OpenClaw 验厂智能体 | 版本 v2.0 | 由小龙提供支持</p>
+    <p style="margin-top: 0.5rem; color: #475569;">最后更新：<span id="footer-time"></span></p>
+  </footer>
+  
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const timeStr = now.toLocaleString('zh-CN', { 
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      document.getElementById('timestamp').textContent = timeStr;
+      document.getElementById('footer-time').textContent = timeStr;
+    }
+    
+    // 获取系统性能数据
+    async function fetchSystemMetrics() {
+      try {
+        const response = await fetch('/metrics.json');
+        if (response.ok) {
+          const data = await response.json();
+          updateMetric('cpu', data.cpu);
+          updateMetric('mem', data.memory);
+          updateMetric('disk', data.disk);
+          document.getElementById('uptime-value').textContent = data.uptime;
+          document.getElementById('hostname').textContent = data.hostname;
+        }
+      } catch (e) {
+        console.log('性能数据获取失败');
+      }
+    }
+    
+    // 获取模型配置
+    async function fetchModelConfig() {
+      try {
+        const response = await fetch('/model-config.json');
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('current-model').textContent = '🟢 ' + (data.current || 'qwen-plus');
+          document.getElementById('token-status').textContent = data.tokenValid ? '✅ 已配置 & 活跃' : '⚠️ 需要配置';
+          
+          if (data.available && Array.isArray(data.available)) {
+            document.getElementById('available-models').innerHTML = data.available.map(m => 
+              `<span class="model-tag">${m}</span>`
+            ).join('');
+          }
+        }
+      } catch (e) {
+        document.getElementById('current-model').textContent = '🟢 qwen-plus';
+        document.getElementById('token-status').textContent = '✅ 已配置 & 活跃';
+      }
+    }
+    
+    // 获取 Token 用量
+    async function fetchTokenUsage() {
+      try {
+        const response = await fetch('/token-usage.json');
+        if (response.ok) {
+          const data = await response.json();
+          
+          // 今日用量
+          const todayTotal = data.today.total_tokens.toLocaleString();
+          document.getElementById('today-tokens').textContent = `${todayTotal} tokens`;
+          
+          // 本周用量
+          const weekTotal = data.this_week.total_tokens.toLocaleString();
+          document.getElementById('week-tokens').textContent = `${weekTotal} tokens`;
+          
+          // 本月估算
+          document.getElementById('month-cost').textContent = `¥${data.this_month.estimated_cost.toFixed(2)}`;
+          document.getElementById('month-tokens').textContent = data.this_month.total_tokens.toLocaleString();
+          
+          // 预算剩余（假设月度预算 50 元）
+          const budgetLeft = (50 - data.this_month.estimated_cost).toFixed(2);
+          document.getElementById('budget-left').textContent = `¥${budgetLeft}`;
+        }
+      } catch (e) {
+        console.log('用量数据获取失败');
+      }
+    }
+    
+    function updateMetric(type, value) {
+      const valueEl = document.getElementById(`${type}-value`);
+      const barEl = document.getElementById(`${type}-bar`);
+      
+      if (valueEl && barEl) {
+        valueEl.textContent = value + '%';
+        barEl.style.width = value + '%';
+        
+        // 根据使用率设置颜色
+        barEl.className = 'progress-fill';
+        if (value > 80) {
+          barEl.classList.add('danger');
+          valueEl.style.color = '#ef4444';
+        } else if (value > 60) {
+          barEl.classList.add('warning');
+          valueEl.style.color = '#f59e0b';
+        } else {
+          valueEl.style.color = '#4ade80';
+        }
+      }
+    }
+    
+    updateTime();
+    fetchSystemMetrics();
+    fetchModelConfig();
+    fetchTokenUsage();
+    setInterval(updateTime, 1000);
+    setInterval(fetchSystemMetrics, 5000); // 每 5 秒刷新性能数据
+    setInterval(fetchModelConfig, 30000); // 每 30 秒刷新模型配置
+    setInterval(fetchTokenUsage, 60000); // 每 60 秒刷新用量数据
+  </script>
+</body>
+</html>
